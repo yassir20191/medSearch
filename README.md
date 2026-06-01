@@ -135,6 +135,14 @@ On first launch, the app will automatically:
 
 You can also adjust the corpus size and rebuild from the sidebar.
 
+## Stopping the App
+
+Press `Ctrl + C` in the terminal to stop the server. If running in the background:
+
+```bash
+lsof -ti :8501 | xargs kill -9
+```
+
 ## Running the CLI Search
 
 Alternatively, run the command-line search:

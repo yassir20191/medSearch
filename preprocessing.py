@@ -62,7 +62,7 @@ def get_scispacy_pipeline():
     try:
         import spacy
 
-        _scispacy_nlp = spacy.load("en_core_sci_sm", disable=["tagger", "parser"])
+        _scispacy_nlp = spacy.load("en_core_sci_sm", disable=["parser"])
 
     except OSError as exc:
         raise RuntimeError(
