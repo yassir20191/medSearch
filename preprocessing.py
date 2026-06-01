@@ -62,7 +62,7 @@ def get_scispacy_pipeline():
     try:
         import spacy
 
-        _scispacy_nlp = spacy.load("en_core_sci_sm")
+        _scispacy_nlp = spacy.load("en_core_sci_sm", disable=["tagger", "parser"])
 
     except OSError as exc:
         raise RuntimeError(
@@ -108,6 +108,28 @@ def extract_biomedical_entities(text):
     return entities
 
 
+def _entities_from_doc(doc):
+
+    entities = []
+
+    for ent in doc.ents:
+
+        normalized = ent.text.lower()
+
+        normalized = re.sub(r"[^a-z\s]", " ", normalized)
+
+        normalized = "_".join(
+            token
+            for token in normalized.split()
+            if token not in STOP_WORDS and len(token) > 2
+        )
+
+        if normalized:
+            entities.append(f"ENTITY_{normalized}")
+
+    return entities
+
+
 def preprocess_for_indexing(
     text,
     use_biomedical_entities=False
@@ -121,3 +143,23 @@ def preprocess_for_indexing(
     entity_tokens = extract_biomedical_entities(text)
 
     return word_tokens + entity_tokens
+
+
+def batch_preprocess_for_indexing(texts, use_biomedical_entities=False, batch_size=256):
+
+    all_word_tokens = [preprocess_text(t) for t in texts]
+
+    if not use_biomedical_entities:
+        return all_word_tokens
+
+    nlp = get_scispacy_pipeline()
+
+    all_entity_tokens = []
+
+    for doc in nlp.pipe(texts, batch_size=batch_size):
+        all_entity_tokens.append(_entities_from_doc(doc))
+
+    return [
+        words + entities
+        for words, entities in zip(all_word_tokens, all_entity_tokens)
+    ]

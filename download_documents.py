@@ -9,7 +9,7 @@ QUERY = """
 AND free full text[sb]
 """
 
-def download_pubmed_articles(retmax=1000):
+def download_pubmed_articles(retmax=5000):
     handle = Entrez.esearch(db="pubmed", term=QUERY, retmax=retmax)
     search_results = Entrez.read(handle)
     pmids = search_results["IdList"]

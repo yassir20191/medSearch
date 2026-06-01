@@ -3,7 +3,7 @@ import math
 import os
 from collections import Counter, defaultdict
 
-from preprocessing import preprocess_for_indexing
+from preprocessing import batch_preprocess_for_indexing
 
 
 USE_BIOMEDICAL_ENTITIES = True
@@ -13,18 +13,21 @@ def build_index():
     with open("data/raw/respiratory_corpus.json", "r") as f:
         articles = json.load(f)
 
+    print(f"Processing {len(articles)} articles...")
+
+    texts = [f"{a['title']} {a['abstract']}" for a in articles]
+
+    all_tokens = batch_preprocess_for_indexing(
+        texts,
+        use_biomedical_entities=USE_BIOMEDICAL_ENTITIES
+    )
+
     inverted_index = defaultdict(dict)
     doc_lengths = {}
     doc_metadata = {}
 
-    for article in articles:
+    for article, tokens in zip(articles, all_tokens):
         pmid = article["pmid"]
-        text = f"{article['title']} {article['abstract']}"
-
-        tokens = preprocess_for_indexing(
-            text,
-            use_biomedical_entities=USE_BIOMEDICAL_ENTITIES
-        )
 
         counts = Counter(tokens)
 
