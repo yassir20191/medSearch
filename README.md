@@ -119,19 +119,37 @@ text data/processed/ ├── inverted_index.json ├── idf.json ├── 
 
 ---
 
-# Running the Search Engine
+# Running the App
 
-Run:
+Launch the Streamlit web interface:
 
-bash python3 search.py 
+```bash
+python3 -m streamlit run app.py
+```
+
+The app will open in your browser at `http://localhost:8501`.
+
+On first launch, the app will automatically:
+1. Download PubMed articles into `data/raw/`
+2. Build the inverted index into `data/processed/`
+
+You can also adjust the corpus size and rebuild from the sidebar.
+
+## Running the CLI Search
+
+Alternatively, run the command-line search:
+
+```bash
+python3 search.py
+```
 
 Example queries:
 
-text shortness of breath 
-
-text persistent cough wheezing 
-
-text pulmonary fibrosis chest tightness 
+```text
+shortness of breath
+persistent cough wheezing
+pulmonary fibrosis chest tightness
+```
 
 ---
 
@@ -155,33 +173,43 @@ text PubMed Documents         ↓ Preprocessing         ↓ Tokenization        
 
 # Evaluating the IR System
 
-## Generate Evaluation Results
+## Step 1: Generate Evaluation Results
 
-Create retrieval outputs for manual judging:
+Run the evaluation script to create retrieval outputs for judging:
 
-bash python3 evaluate_retrieval.py 
+```bash
+python3 evaluate_retrieval.py
+```
 
 This creates:
 
-text retrieval_results_for_judging.csv 
+```text
+retrieval_results_for_judging.csv
+```
 
-Manually assign relevance scores:
+## Step 2: Judge Relevance
 
-text 0 = not relevant 1 = somewhat relevant 2 = highly relevant 
+Open the CSV and fill in the `relevance` column for each result:
 
----
+```text
+0 = not relevant
+1 = somewhat relevant
+2 = highly relevant
+```
 
-## Compute Metrics
+## Step 3: Compute Metrics
 
 Run:
 
-bash python3 compute_metrics.py 
+```bash
+python3 compute_metrics.py
+```
 
-Metrics include:
+This outputs per-query and aggregated metrics:
 
-- Precision@10
-- MAP (Mean Average Precision)
-- NDCG@10
+- **Precision@10** — fraction of top-10 results that are relevant
+- **MAP** (Mean Average Precision) — measures how high relevant results are ranked
+- **NDCG@10** (Normalized Discounted Cumulative Gain) — accounts for ranking order and graded relevance
 
 ---
 
